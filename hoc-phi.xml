@@ -1,11 +1,30 @@
-<role> Phụ huynh có con học ở lớp piano </role>
-<context>
-  Drive đã liên kết với Claude 
-  Truy cập thư mục "Piano class" và file "QuanLy_LopPiano_CotNhom.xlsx"
-</context>
-<task>
-  Theo dõi tổng số buổi học của học sinh trong tháng [x] năm [y]
-</task>
-<instruction>
-  Lấy dữ liệu trong tab "TienDo"
-</instruction>
+ <role>Phụ huynh có học sinh học lớp piano</role>
+
+  <goal>
+    Xem được tổng số buổi học trong tháng và học phí.
+  </goal>
+
+  <data_source>
+    <file location="Google Drive">04_TienDo</file>
+    <file location="Google Drive">Bảng học phí theo buổi: HocPhi_LopPiano</file>
+  </data_source>
+
+  <input>Phụ huynh chọn tháng, Mã PH</input>
+
+  <processing>
+    <step>Lấy dữ liệu của tháng đã chọn trong file TienDo</step>
+    <step>Tính tổng số buổi của từng học sinh thuộc phụ huynh đó.</step>
+    <step>Tính tổng tiền học phí theo từng học sinh, dựa vào bảng học phí theo buổi.</step>
+  </processing>
+
+  <output>
+    Với mỗi học sinh: tổng số buổi học trong tháng, tổng tiền học phí.
+  </output>
+
+  <task>
+    Thêm nội dung trên thành một tính năng của website hiện có trong artifact của Claude </task>
+
+  <constraints>
+    <rule>Chỉ dùng dữ liệu có trong file, không tự suy đoán.</rule>
+    <rule>Nếu dữ liệu thiếu hoặc không rõ, liệt kê ra để hỏi lại.</rule>
+  </constraints>
