@@ -1,0 +1,11 @@
+<role> Phụ huynh có con học ở lớp piano </role>
+<context>
+  Drive đã liên kết với Claude 
+  Truy cập thư mục "Piano class" và file "QuanLy_LopPiano_CotNhom.xlsx"
+</context>
+<task>
+  Theo dõi tổng số buổi học của học sinh trong tháng [x] năm [y]
+</task>
+<instruction>
+  Lấy dữ liệu trong tab "TienDo"
+</instruction>
