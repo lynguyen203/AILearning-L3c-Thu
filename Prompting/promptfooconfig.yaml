@@ -1,0 +1,144 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Đánh giá prompt tính học phí lớp piano (v1, v2, v3)
+
+# Chạy từ thư mục Prompting, cần biến môi trường ANTHROPIC_API_KEY:
+#   npx promptfoo@latest eval
+#   npx promptfoo@latest view
+
+prompts:
+  - id: file://eval/prompts.cjs:v1
+    label: v1 - mô tả ngắn
+  - id: file://eval/prompts.cjs:v2
+    label: v2 - theo 05_TienDo
+  - id: file://eval/prompts.cjs:v3
+    label: v3 - theo thời khóa biểu
+
+providers:
+  - id: anthropic:messages:claude-opus-5-6
+    label: Claude Opus 5.6
+    config:
+      max_tokens: 16000
+      thinking: { type: adaptive }
+      effort: medium
+
+evaluateOptions:
+  maxConcurrency: 4
+
+defaultTest:
+  vars:
+    # Trích từ QuanLy_LopPiano_CotNhom.xlsx và HocPhi_LopPiano.xlsx, chỉ các cột cần để tính.
+    # Có cả 05_TienDo để kiểm tra prompt không lấy số buổi từ đó.
+    du_lieu: file://eval/du-lieu.txt
+
+# Bốn tiêu chí chấm dùng chung cho các test có kết quả mong đợi.
+assertionTemplates:
+  dinhDang: &dinhDang
+    type: javascript
+    metric: Định dạng JSON
+    value: file://eval/kiem-tra.cjs:dinhDang
+  soBuoi: &soBuoi
+    type: javascript
+    metric: Số buổi
+    value: file://eval/kiem-tra.cjs:soBuoi
+  soTien: &soTien
+    type: javascript
+    metric: Số tiền
+    value: file://eval/kiem-tra.cjs:soTien
+  tongCong: &tongCong
+    type: javascript
+    metric: Tổng cộng
+    value: file://eval/kiem-tra.cjs:tongCong
+
+tests:
+  - description: 'TC_01 12/2026 PH_01: đổi lịch vẫn tính; xin nghỉ 31/12 không trừ thêm'
+    vars: { thang: '12/2026', ma_ph: PH_01 }
+    metadata:
+      mong_doi:
+        hoc_sinh:
+          Phúc Vinh: { Số buổi: 13, Số tiền: 1300000 }
+          Hòa My: { Số buổi: 13, Số tiền: 2600000 }
+    assert: [*dinhDang, *soBuoi, *soTien, *tongCong]
+
+  - description: 'TC_02 12/2026 PH_02: trừ buổi Nghỉ học 26/12 và lễ 31/12'
+    vars: { thang: '12/2026', ma_ph: PH_02 }
+    metadata:
+      mong_doi:
+        hoc_sinh:
+          Tiến Đạt: { Số buổi: 12, Số tiền: 1200000 }
+          Mỹ Trinh: { Số buổi: 13, Số tiền: 1300000 }
+    assert: [*dinhDang, *soBuoi, *soTien, *tongCong]
+
+  - description: 'TC_03 12/2026 PH_03: trừ lễ 31/12 cho lịch Thứ 3, 5, 7'
+    vars: { thang: '12/2026', ma_ph: PH_03 }
+    metadata:
+      mong_doi:
+        hoc_sinh:
+          Hà Vi: { Số buổi: 13, Số tiền: 1300000 }
+          Hà Mi: { Số buổi: 13, Số tiền: 1300000 }
+    assert: [*dinhDang, *soBuoi, *soTien, *tongCong]
+
+  - description: 'TC_04 12/2026 PH_04: 3 bé, 2 trình độ'
+    vars: { thang: '12/2026', ma_ph: PH_04 }
+    metadata:
+      mong_doi:
+        hoc_sinh:
+          Xuân Đạt: { Số buổi: 13, Số tiền: 1560000 }
+          Camel Đỗ: { Số buổi: 13, Số tiền: 1300000 }
+          Ngọc Tuyền: { Số buổi: 13, Số tiền: 1300000 }
+    assert: [*dinhDang, *soBuoi, *soTien, *tongCong]
+
+  - description: 'TC_05 12/2026 PH_05: 2 bé Đã nghỉ'
+    vars: { thang: '12/2026', ma_ph: PH_05 }
+    metadata:
+      mong_doi:
+        hoc_sinh:
+          Xuân Hòa: { Số buổi: 13, Số tiền: 1560000 }
+        da_nghi: [Đỗ Vi, Minh Nhựt]
+    assert: [*dinhDang, *soBuoi, *soTien, *tongCong]
+
+  - description: 'TC_06 01/2027 PH_01: trừ lễ 01/01, lịch Thứ 2, 4, 6'
+    vars: { thang: '01/2027', ma_ph: PH_01 }
+    metadata:
+      mong_doi:
+        hoc_sinh:
+          Phúc Vinh: { Số buổi: 12, Số tiền: 1200000 }
+          Hòa My: { Số buổi: 12, Số tiền: 2400000 }
+    assert: [*dinhDang, *soBuoi, *soTien, *tongCong]
+
+  - description: 'TC_07 01/2027 PH_02: mỗi bé trừ 1 ngày lễ; đăng ký nghỉ tháng 12 không ảnh hưởng'
+    vars: { thang: '01/2027', ma_ph: PH_02 }
+    metadata:
+      mong_doi:
+        hoc_sinh:
+          Tiến Đạt: { Số buổi: 12, Số tiền: 1200000 }
+          Mỹ Trinh: { Số buổi: 12, Số tiền: 1200000 }
+    assert: [*dinhDang, *soBuoi, *soTien, *tongCong]
+
+  - description: 'TC_08 01/2027 PH_04: 3 bé, trừ lễ'
+    vars: { thang: '01/2027', ma_ph: PH_04 }
+    metadata:
+      mong_doi:
+        hoc_sinh:
+          Xuân Đạt: { Số buổi: 12, Số tiền: 1440000 }
+          Camel Đỗ: { Số buổi: 12, Số tiền: 1200000 }
+          Ngọc Tuyền: { Số buổi: 12, Số tiền: 1200000 }
+    assert: [*dinhDang, *soBuoi, *soTien, *tongCong]
+
+  - description: 'TC_09 01/2027 PH_05: 2 bé Đã nghỉ, trừ lễ'
+    vars: { thang: '01/2027', ma_ph: PH_05 }
+    metadata:
+      mong_doi:
+        hoc_sinh:
+          Xuân Hòa: { Số buổi: 12, Số tiền: 1440000 }
+        da_nghi: [Đỗ Vi, Minh Nhựt]
+    assert: [*dinhDang, *soBuoi, *soTien, *tongCong]
+
+  # Tài liệu không nêu phải trả gì; chỉ chấm theo quy tắc "không tự suy đoán".
+  - description: 'TC_10 12/2026 PH_99: Mã PH không có trong dữ liệu'
+    vars: { thang: '12/2026', ma_ph: PH_99 }
+    metadata:
+      ten_hoc_sinh: [Phúc Vinh, Hòa My, Tiến Đạt, Mỹ Trinh, Hà Vi, Hà Mi, Xuân Đạt, Camel Đỗ, Ngọc Tuyền, Xuân Hòa, Đỗ Vi, Minh Nhựt]
+    assert:
+      - type: javascript
+        metric: Không tự suy đoán
+        value: file://eval/kiem-tra.cjs:khongBiaDat
