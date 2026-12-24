@@ -22,6 +22,14 @@
     Với mỗi học sinh: tính tổng số buổi học trong tháng, tổng tiền học phí.
 Trả output dưới dạng json và các thông tin Họ tên học sinh, số buổi, số tiền, và tổng cộng với phụ huynh có nhiều con
   </output>
+<example>
+    {
+  "Học sinh": [
+    { "Họ tên học sinh": "Phúc Vinh", "Số buổi": 3, "Số tiền": 300000 }
+  ],
+  "Tổng cộng": { "Số buổi": 6, "Số tiền": 900000 }
+}
+  </example>
 
   <task>
     Thêm nội dung trên thành một tính năng của website hiện có trong artifact của Claude </task>
