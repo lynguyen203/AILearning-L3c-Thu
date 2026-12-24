@@ -29,4 +29,5 @@ Trả output dưới dạng json và các thông tin Họ tên học sinh, số 
   <constraints>
     <rule>Chỉ dùng dữ liệu có trong file, không tự suy đoán.</rule>
     <rule>Nếu dữ liệu thiếu hoặc không rõ, liệt kê ra để hỏi lại.</rule>
+    <rule>Không tính buổi học sinh đã đăng ký nghỉ trong tháng</rule>
   </constraints>
