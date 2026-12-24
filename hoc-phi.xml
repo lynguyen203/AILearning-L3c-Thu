@@ -1,11 +1,12 @@
- <role>Phụ huynh có học sinh học lớp piano</role>
+<role>Phụ huynh có học sinh học lớp piano</role>
 
   <goal>
     Xem được tổng số buổi học trong tháng và học phí.
   </goal>
 
   <data_source>
-    <file location="Google Drive">04_TienDo</file>
+<file location="Google Drive">QuanLy_LopPiano_CotNhom.xlsx</file>
+    <file location="Google Drive">05_TienDo</file>
     <file location="Google Drive">Bảng học phí theo buổi: HocPhi_LopPiano</file>
   </data_source>
 
@@ -18,7 +19,8 @@
   </processing>
 
   <output>
-    Với mỗi học sinh: tổng số buổi học trong tháng, tổng tiền học phí.
+    Với mỗi học sinh: tính tổng số buổi học trong tháng, tổng tiền học phí.
+Trả output dưới dạng json và các thông tin Họ tên học sinh, số buổi, số tiền, và tổng cộng với phụ huynh có nhiều con
   </output>
 
   <task>
