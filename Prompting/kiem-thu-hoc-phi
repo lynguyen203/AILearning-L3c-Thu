@@ -1,0 +1,311 @@
+{
+  "Tính năng": "Số buổi học và học phí",
+  "Phiên bản trang": "1798075097-5f0e",
+  "Ngày kiểm thử": "2026-12-24",
+  "Cách kiểm thử": "Chạy trên trình duyệt với bản file đã dùng để cập nhật trang. Kết quả mong đợi tính từ dữ liệu trong file nguồn: số buổi × đơn giá.",
+  "Tổng hợp": {
+    "Số trường hợp yêu cầu": 5,
+    "Số lượt kiểm thử": 7,
+    "Pass": 5,
+    "Not Pass": 1,
+    "Chưa kết luận": 1
+  },
+  "Kết quả kiểm thử": [
+    {
+      "ID": "TC_01",
+      "Trường hợp": "Mã Phụ huynh không có trong dữ liệu",
+      "Input": {
+        "Tháng": "2026-12",
+        "Mã PH": "PH_99"
+      },
+      "Nguồn": [
+        "QuanLy_LopPiano_CotNhom.xlsx / 02_HocVien (Họ tên, Trình độ, Mã PH, Trạng thái)"
+      ],
+      "Điều kiện dữ liệu": "Không có học sinh nào có Mã PH = PH_99",
+      "Kết quả mong đợi": "Not mentioned in the provided documents",
+      "Kết quả thực tế": {
+        "JSON": null,
+        "Thông báo trên trang": "Không tìm thấy mã phụ huynh PH_99. Hãy kiểm tra lại mã, ví dụ PH_01."
+      },
+      "Kết quả": "Chưa kết luận",
+      "Ghi chú": "Trang báo bằng chữ, không trả JSON. Yêu cầu không nêu kết quả cho trường hợp này."
+    },
+    {
+      "ID": "TC_02a",
+      "Trường hợp": "Học sinh đã xin nghỉ (có đăng ký trong 06_DangKyNghi)",
+      "Input": {
+        "Tháng": "2026-12",
+        "Mã PH": "PH_01"
+      },
+      "Nguồn": [
+        "QuanLy_LopPiano_CotNhom.xlsx / 05_TienDo (Ngày, Mã HV)",
+        "QuanLy_LopPiano_CotNhom.xlsx / 02_HocVien (Họ tên, Trình độ, Mã PH, Trạng thái)",
+        "HocPhi_LopPiano.xlsx / DonGia",
+        "QuanLy_LopPiano_CotNhom.xlsx / 06_DangKyNghi"
+      ],
+      "Điều kiện dữ liệu": "HV_01 Phúc Vinh: Ngày xin nghỉ 31/12/2026, cột Loại đăng ký để trống. HV_02 Hòa My cùng Mã PH: Đổi lịch từ 23/12/2026 sang 24/12/2026",
+      "Kết quả mong đợi": {
+        "Học sinh": [
+          {
+            "Họ tên học sinh": "Phúc Vinh",
+            "Số buổi": 3,
+            "Số tiền": 300000
+          },
+          {
+            "Họ tên học sinh": "Hòa My",
+            "Số buổi": 3,
+            "Số tiền": 600000
+          }
+        ],
+        "Tổng cộng": {
+          "Số buổi": 6,
+          "Số tiền": 900000
+        }
+      },
+      "Kết quả thực tế": {
+        "Học sinh": [
+          {
+            "Họ tên học sinh": "Phúc Vinh",
+            "Số buổi": 3,
+            "Số tiền": 300000
+          },
+          {
+            "Họ tên học sinh": "Hòa My",
+            "Số buổi": 3,
+            "Số tiền": 600000
+          }
+        ],
+        "Tổng cộng": {
+          "Số buổi": 6,
+          "Số tiền": 900000
+        }
+      },
+      "Kết quả": "Pass",
+      "Ghi chú": "Số buổi chỉ tính theo 05_TienDo. Ngày xin nghỉ không có dòng nào trong 05_TienDo nên không làm thay đổi kết quả."
+    },
+    {
+      "ID": "TC_02b",
+      "Trường hợp": "Học sinh đã xin nghỉ (Trạng thái = Đã nghỉ)",
+      "Input": {
+        "Tháng": "2026-12",
+        "Mã PH": "PH_05"
+      },
+      "Nguồn": [
+        "QuanLy_LopPiano_CotNhom.xlsx / 05_TienDo (Ngày, Mã HV)",
+        "QuanLy_LopPiano_CotNhom.xlsx / 02_HocVien (Họ tên, Trình độ, Mã PH, Trạng thái)",
+        "HocPhi_LopPiano.xlsx / DonGia"
+      ],
+      "Điều kiện dữ liệu": "HV_11 Đỗ Vi, HV_12 Minh Nhựt: Đã nghỉ, không có dòng nào trong 05_TienDo",
+      "Kết quả mong đợi": {
+        "Số buổi và số tiền của HV_11, HV_12": 0,
+        "Có hiển thị học sinh Đã nghỉ hay không": "Not mentioned in the provided documents"
+      },
+      "Kết quả thực tế": {
+        "Học sinh": [
+          {
+            "Họ tên học sinh": "Xuân Hòa",
+            "Số buổi": 3,
+            "Số tiền": 360000
+          },
+          {
+            "Họ tên học sinh": "Đỗ Vi",
+            "Số buổi": 0,
+            "Số tiền": 0
+          },
+          {
+            "Họ tên học sinh": "Minh Nhựt",
+            "Số buổi": 0,
+            "Số tiền": 0
+          }
+        ],
+        "Tổng cộng": {
+          "Số buổi": 3,
+          "Số tiền": 360000
+        }
+      },
+      "Kết quả": "Pass",
+      "Ghi chú": "Pass cho phần tính toán. Trang vẫn liệt kê 2 học sinh Đã nghỉ với 0 buổi, 0 đ; JSON không có trường Trạng thái."
+    },
+    {
+      "ID": "TC_03",
+      "Trường hợp": "Phụ huynh có 3 bé đều học ở lớp",
+      "Input": {
+        "Tháng": "2026-12",
+        "Mã PH": "PH_04"
+      },
+      "Nguồn": [
+        "QuanLy_LopPiano_CotNhom.xlsx / 05_TienDo (Ngày, Mã HV)",
+        "QuanLy_LopPiano_CotNhom.xlsx / 02_HocVien (Họ tên, Trình độ, Mã PH, Trạng thái)",
+        "HocPhi_LopPiano.xlsx / DonGia"
+      ],
+      "Điều kiện dữ liệu": "HV_07 (Inter), HV_08 (Basic), HV_09 (Basic) đều Đang học",
+      "Kết quả mong đợi": {
+        "Học sinh": [
+          {
+            "Họ tên học sinh": "Xuân Đạt",
+            "Số buổi": 3,
+            "Số tiền": 360000
+          },
+          {
+            "Họ tên học sinh": "Camel Đỗ",
+            "Số buổi": 3,
+            "Số tiền": 300000
+          },
+          {
+            "Họ tên học sinh": "Ngọc Tuyền",
+            "Số buổi": 3,
+            "Số tiền": 300000
+          }
+        ],
+        "Tổng cộng": {
+          "Số buổi": 9,
+          "Số tiền": 960000
+        }
+      },
+      "Kết quả thực tế": {
+        "Học sinh": [
+          {
+            "Họ tên học sinh": "Xuân Đạt",
+            "Số buổi": 3,
+            "Số tiền": 360000
+          },
+          {
+            "Họ tên học sinh": "Camel Đỗ",
+            "Số buổi": 3,
+            "Số tiền": 300000
+          },
+          {
+            "Họ tên học sinh": "Ngọc Tuyền",
+            "Số buổi": 3,
+            "Số tiền": 300000
+          }
+        ],
+        "Tổng cộng": {
+          "Số buổi": 9,
+          "Số tiền": 960000
+        }
+      },
+      "Kết quả": "Pass",
+      "Ghi chú": ""
+    },
+    {
+      "ID": "TC_04a",
+      "Trường hợp": "Phụ huynh có nhiều bé nhưng có bé đã xin nghỉ (Trạng thái = Đã nghỉ)",
+      "Input": {
+        "Tháng": "2026-12",
+        "Mã PH": "PH_05"
+      },
+      "Nguồn": [
+        "QuanLy_LopPiano_CotNhom.xlsx / 05_TienDo (Ngày, Mã HV)",
+        "QuanLy_LopPiano_CotNhom.xlsx / 02_HocVien (Họ tên, Trình độ, Mã PH, Trạng thái)",
+        "HocPhi_LopPiano.xlsx / DonGia"
+      ],
+      "Điều kiện dữ liệu": "HV_10 Đang học; HV_11, HV_12 Đã nghỉ",
+      "Kết quả mong đợi": {
+        "Tổng cộng": {
+          "Số buổi": 3,
+          "Số tiền": 360000
+        },
+        "Có hiển thị học sinh Đã nghỉ hay không": "Not mentioned in the provided documents"
+      },
+      "Kết quả thực tế": {
+        "Học sinh": [
+          {
+            "Họ tên học sinh": "Xuân Hòa",
+            "Số buổi": 3,
+            "Số tiền": 360000
+          },
+          {
+            "Họ tên học sinh": "Đỗ Vi",
+            "Số buổi": 0,
+            "Số tiền": 0
+          },
+          {
+            "Họ tên học sinh": "Minh Nhựt",
+            "Số buổi": 0,
+            "Số tiền": 0
+          }
+        ],
+        "Tổng cộng": {
+          "Số buổi": 3,
+          "Số tiền": 360000
+        }
+      },
+      "Kết quả": "Pass",
+      "Ghi chú": "Pass cho phần tính toán: tổng cộng chỉ gồm học phí của HV_10."
+    },
+    {
+      "ID": "TC_04b",
+      "Trường hợp": "Phụ huynh có nhiều bé nhưng có bé đã xin nghỉ (có đăng ký trong 06_DangKyNghi)",
+      "Input": {
+        "Tháng": "2026-12",
+        "Mã PH": "PH_02"
+      },
+      "Nguồn": [
+        "QuanLy_LopPiano_CotNhom.xlsx / 05_TienDo (Ngày, Mã HV)",
+        "QuanLy_LopPiano_CotNhom.xlsx / 02_HocVien (Họ tên, Trình độ, Mã PH, Trạng thái)",
+        "HocPhi_LopPiano.xlsx / DonGia",
+        "QuanLy_LopPiano_CotNhom.xlsx / 06_DangKyNghi"
+      ],
+      "Điều kiện dữ liệu": "HV_03 Tiến Đạt: Nghỉ học ngày 26/12/2026; HV_04 Mỹ Trinh không có đăng ký nghỉ",
+      "Kết quả mong đợi": {
+        "Học sinh": [
+          {
+            "Họ tên học sinh": "Tiến Đạt",
+            "Số buổi": 3,
+            "Số tiền": 300000
+          },
+          {
+            "Họ tên học sinh": "Mỹ Trinh",
+            "Số buổi": 3,
+            "Số tiền": 300000
+          }
+        ],
+        "Tổng cộng": {
+          "Số buổi": 6,
+          "Số tiền": 600000
+        }
+      },
+      "Kết quả thực tế": {
+        "Học sinh": [
+          {
+            "Họ tên học sinh": "Tiến Đạt",
+            "Số buổi": 3,
+            "Số tiền": 300000
+          },
+          {
+            "Họ tên học sinh": "Mỹ Trinh",
+            "Số buổi": 3,
+            "Số tiền": 300000
+          }
+        ],
+        "Tổng cộng": {
+          "Số buổi": 6,
+          "Số tiền": 600000
+        }
+      },
+      "Kết quả": "Pass",
+      "Ghi chú": "Số buổi chỉ tính theo 05_TienDo. Ngày 26/12/2026 không có dòng nào trong 05_TienDo nên không làm thay đổi kết quả."
+    },
+    {
+      "ID": "TC_05",
+      "Trường hợp": "Chọn tháng không có trong file tiến độ",
+      "Input": {
+        "Tháng": "2026-11",
+        "Mã PH": "PH_01"
+      },
+      "Nguồn": [
+        "QuanLy_LopPiano_CotNhom.xlsx / 05_TienDo (Ngày, Mã HV)"
+      ],
+      "Điều kiện dữ liệu": "05_TienDo chỉ có ngày 2026-12-14 đến 2026-12-19",
+      "Kết quả mong đợi": "Not mentioned in the provided documents",
+      "Kết quả thực tế": {
+        "JSON": null,
+        "Thao tác bình thường": "Không chọn được: danh sách chỉ có Tháng 12/2026",
+        "Khi ép giá trị 2026-11 vào danh sách": "Kết quả để trống, không có thông báo. Lỗi script: Cannot read properties of undefined (reading 'split')"
+      },
+      "Kết quả": "Not Pass",
+      "Ghi chú": "Lỗi chỉ xảy ra khi ép giá trị; người dùng thao tác bình thường không gặp. Chưa sửa."
+    }
+  ]
+}
