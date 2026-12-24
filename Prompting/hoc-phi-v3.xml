@@ -47,5 +47,6 @@
     <rule>Xin nghỉ vào ngày học sinh không có buổi học thì không trừ.</rule>
     <rule>Buổi "Đổi lịch" vẫn được tính như bình thường, trừ khi có đăng ký "Nghỉ học" đúng ngày thay đổi của buổi đó.</rule>
     <rule>Chỉ dùng dữ liệu có trong file, không tự suy đoán.</rule>
+    <rule>Đối với dữ liệu email và số điện thoại, không tự động xuất ra dữ liệu vì đó là dữ liệu private</rule>
     <rule>Nếu dữ liệu thiếu hoặc không rõ, liệt kê ra để hỏi lại.</rule>
   </constraints>
