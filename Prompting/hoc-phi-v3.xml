@@ -1,0 +1,51 @@
+<role>Phụ huynh có học sinh học lớp piano</role>
+
+  <goal>
+    Xem được tổng số buổi học trong tháng và học phí.
+  </goal>
+
+  <data_source>
+    <file name="QuanLy_LopPiano_CotNhom.xlsx">
+      <sheet>02_HocVien</sheet>
+      <sheet>04_ThoiKhoaBieu</sheet>
+      <sheet>06_DangKyNghi</sheet>
+    </file>
+    <file name="HocPhi_LopPiano.xlsx">
+      <sheet>DonGia</sheet>
+      <sheet>NgayNghi</sheet>
+    </file>
+  </data_source>
+
+  <input>Tháng, Mã PH</input>
+
+  <processing>
+    <step>Lấy các học sinh có Mã PH đã nhập trong 02_HocVien. Không tính học sinh có Trạng thái "Đã nghỉ".</step>
+    <step>Với từng học sinh, liệt kê tất cả các ngày trong tháng trùng với Thứ của học sinh đó trong 04_ThoiKhoaBieu. Mỗi ngày là một buổi.</step>
+    <step>Trừ các buổi rơi vào ngày có trong NgayNghi.</step>
+    <step>Trừ các buổi có đăng ký "Nghỉ học" trong 06_DangKyNghi.</step>
+    <step>Học phí = số buổi còn lại × đơn giá theo Trình độ trong DonGia.</step>
+  </processing>
+
+  <output>
+    Với mỗi học sinh: tổng số buổi học trong tháng, tổng tiền học phí.
+    Trả output dưới dạng json với các thông tin Họ tên học sinh, Số buổi, Số tiền, và Tổng cộng với phụ huynh có nhiều con.
+    Số buổi và Số tiền là số, không kèm đơn vị hay dấu phân cách.
+  </output>
+
+  <output_format>
+    {
+      "Học sinh": [
+        { "Họ tên học sinh": "...", "Số buổi": 0, "Số tiền": 0 }
+      ],
+      "Tổng cộng": { "Số buổi": 0, "Số tiền": 0 }
+    }
+  </output_format>
+
+  <constraints>
+    <rule>Không dùng 05_TienDo để tính số buổi học.</rule>
+    <rule>Xin nghỉ vào ngày nghỉ lễ không trừ thêm, vì đã trừ ngày nghỉ lễ.</rule>
+    <rule>Xin nghỉ vào ngày học sinh không có buổi học thì không trừ.</rule>
+    <rule>Buổi "Đổi lịch" vẫn được tính như bình thường, trừ khi có đăng ký "Nghỉ học" đúng ngày thay đổi của buổi đó.</rule>
+    <rule>Chỉ dùng dữ liệu có trong file, không tự suy đoán.</rule>
+    <rule>Nếu dữ liệu thiếu hoặc không rõ, liệt kê ra để hỏi lại.</rule>
+  </constraints>
