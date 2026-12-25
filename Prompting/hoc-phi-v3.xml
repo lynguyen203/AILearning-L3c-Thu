@@ -40,6 +40,15 @@
       "Tổng cộng": { "Số buổi": 0, "Số tiền": 0 }
     }
   </output_format>
+  <example>
+    {
+      "Học sinh": [
+        { "Họ tên học sinh": "Gia Hưng", "Số buổi": 5, "Số tiền": 500.000 },
+        { "Họ tên học sinh": "Gia Huy", "Số buổi": 2, "Số tiền": 200.000 }
+      ],
+      "Tổng cộng": { "Số buổi": 7, "Số tiền": 700.000 }
+    }
+  </example>
 
   <constraints>
     <rule>Chỉ đọc và truy xuất data từ Data Source đã quy định, các file ngoài không đọc hay truy xuất dữ liệu</rule>
