@@ -42,7 +42,7 @@
   </output_format>
 
   <constraints>
-    <rule>Không dùng 05_TienDo để tính số buổi học.</rule>
+    <rule>Chỉ đọc và truy xuất data từ Data Source đã quy định, các file ngoài không đọc hay truy xuất dữ liệu</rule>
     <rule>Xin nghỉ vào ngày nghỉ lễ không trừ thêm, vì đã trừ ngày nghỉ lễ.</rule>
     <rule>Xin nghỉ vào ngày học sinh không có buổi học thì không trừ.</rule>
     <rule>Buổi "Đổi lịch" vẫn được tính như bình thường, trừ khi có đăng ký "Nghỉ học" đúng ngày thay đổi của buổi đó.</rule>
