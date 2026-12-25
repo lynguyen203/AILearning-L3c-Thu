@@ -35,11 +35,12 @@ Không hỏi dồn trước khi làm: soạn phần đủ dữ liệu, gom đi�
 
 ## Các bước
 1. Xác định tuần cần soạn (Thứ 2 đến Thứ 7) và học viên. Tính các buổi từ 04_ThoiKhoaBieu, bỏ ngày trong NghiLe_LopPiano.
-2. Lấy tiến độ của tuần gần nhất CÓ dữ liệu. Nếu đó không phải tuần liền trước, nói rõ.
-3. Chọn mức độ khó (bảng dưới).
-4. Soạn cho từng học viên: 2-3 mục tiêu quan sát được; nội dung từng buổi có số phút, tổng đúng bằng Thời lượng; bài tập ở nhà; checklist; phương án dễ hơn/khó hơn. Mọi "Nội dung cần cải thiện" trong tuần phải xuất hiện ở ít nhất một hoạt động và một dòng checklist.
-5. Ghi JSON (mẫu bên dưới), chạy `python3 scripts/tao_ke_hoach.py du_lieu.json --out <file>.docx`. Script báo lỗi nếu sai tổng số phút hoặc thiếu mục.
-6. Chuyển PDF/ảnh để xem lại, rồi đưa bản nháp cho giáo viên kèm danh sách điểm cần xác nhận.
+2. Không thực hiện giáo án cho học sinh có trạng thái đã nghỉ học. 
+3. Lấy tiến độ của tuần gần nhất CÓ dữ liệu. Nếu đó không phải tuần liền trước, nói rõ.
+4. Chọn mức độ khó (bảng dưới).
+5. Soạn cho từng học viên: 2-3 mục tiêu quan sát được; nội dung từng buổi có số phút, tổng đúng bằng Thời lượng; bài tập ở nhà; checklist; phương án dễ hơn/khó hơn. Mọi "Nội dung cần cải thiện" trong tuần phải xuất hiện ở ít nhất một hoạt động và một dòng checklist.
+6. Ghi JSON (mẫu bên dưới), chạy `python3 scripts/tao_ke_hoach.py du_lieu.json --out <file>.docx`. Script báo lỗi nếu sai tổng số phút hoặc thiếu mục.
+7. Chuyển PDF/ảnh để xem lại, rồi đưa bản nháp cho giáo viên kèm danh sách điểm cần xác nhận.
 
 ## Mức độ khó 
 Dựa trên % hoàn thành của buổi gần nhất:
