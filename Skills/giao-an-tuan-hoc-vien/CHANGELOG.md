@@ -1,7 +1,10 @@
-# Changelog - giao-an-tuan-hoc-vien
+# Changelog · Thu Nguyen Writer
 
-Quy ước version: MAJOR.MINOR.PATCH. Mỗi lần sửa skill: tăng "version" trong .claude-plugin/plugin.json và thêm một mục ở đầu file này.
+All notable changes to this skill will be documented in this file.
 
+> Maintained by **ThuNTM** · Lớp nhạc Anh Thu
+
+---
 ## [1.0.1] - 2026-12-24
 ### Thêm
 - `bat_dau`: học viên có tên bài cũ không thuộc học liệu được bắt đầu từ bài số 1 khi giáo viên chọn.
