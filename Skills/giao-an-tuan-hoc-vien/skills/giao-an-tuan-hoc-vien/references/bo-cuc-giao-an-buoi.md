@@ -7,13 +7,13 @@ Script chưa dựng loại tài liệu này: soạn theo mẫu dưới đây th�
 ## Khung tham khảo: Phụ lục IV, Công văn 5512/BGDĐT-GDTrH
 Khung gồm: I. Mục tiêu (kiến thức, năng lực, phẩm chất); II. Thiết bị dạy học và học liệu; III. Tiến trình dạy học với 4 hoạt động (Mở đầu, Hình thành kiến thức mới, Luyện tập, Vận dụng), mỗi hoạt động nêu Mục tiêu, Nội dung, Sản phẩm, Tổ chức thực hiện.
 
-Khung này viết cho giáo viên trung học theo Chương trình GDPT 2018, không phải cho lớp nhạc cụ cá nhân. Chỉ dùng làm cấu trúc tham khảo; không ghi trên giáo án rằng tài liệu "đạt chuẩn 5512". Mức kiểm chứng: xem `nguon-va-cap-nhat.md`.
+Khung này viết cho giáo viên trung học theo Chương trình GDPT 2018, không phải cho lớp nhạc cụ cá nhân. Chỉ dùng làm cấu trúc tham khảo; không ghi trên giáo án rằng tài liệu "đạt chuẩn 5512".
 
 ## Áp dụng cho buổi học nhạc cụ (đề xuất của skill)
 | Hoạt động trong khung | Phần của buổi nhạc cụ | Sản phẩm quan sát được |
 |---|---|---|
 | Mở đầu | Khởi động, kiểm tra bài tập ở nhà | Học viên chơi lại phần đã giao |
-| Hình thành kiến thức mới | Kỹ thuật hoặc đoạn nhạc mới; mức "Giảm" thì thay bằng chia nhỏ đoạn đang học | Học viên chơi được từng tay/từng câu |
+| Hình thành kiến thức mới | Kỹ thuật hoặc đoạn nhạc mới; bài học lại thì chia nhỏ phần đang học | Học viên chơi được từng tay/từng câu |
 | Luyện tập | Ghép tay, sửa "Nội dung cần cải thiện", tăng tốc | Học viên chơi trọn phần mục tiêu |
 | Vận dụng | Chơi trọn vẹn, đánh giá checklist, giao bài tập ở nhà | Checklist đã đánh dấu, bài tập đã ghi |
 

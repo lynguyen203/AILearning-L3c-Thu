@@ -1,70 +1,64 @@
 ---
 name: "giao-an-tuan-hoc-vien"
-description: "Soạn kế hoạch bài giảng tuần theo từng học viên nhạc cụ (nội dung, mục tiêu, bài tập, checklist kỹ năng, điều chỉnh độ khó) dạng BẢN NHÁP để giáo viên phê duyệt, rồi mới xuất bản chính thức. Dùng khi người dùng nói: soạn giáo án, kế hoạch bài giảng, bài học tuần tới, bài tập cho HV_xx, checklist đánh giá kỹ năng, hoặc báo duyệt/sửa một kế hoạch tuần đã soạn."
+description: "Soạn kế hoạch bài giảng tuần theo từng học viên lớp Piano từ file tiến độ và thư mục học liệu trên Drive: BẢN NHÁP Word 3 phần, giáo viên sửa và phê duyệt, rồi xuất PDF chính thức và ghi dòng mới cho 05_TienDo. Dùng khi người dùng nói: soạn giáo án, kế hoạch bài giảng, bài học tuần tới, bài tập cho HV_xx, checklist đánh giá, hoặc báo duyệt/sửa một kế hoạch tuần đã soạn."
 ---
 
 # Kế hoạch bài giảng tuần theo học viên
 
-## Đầu vào
-| Thông tin | Giáo viên nhập | Nếu không nhập, lấy từ Drive "Piano class" |
-|---|---|---|
-| Nhạc cụ | có | Piano (theo tên lớp) |
-| Trình độ | có | 02_HocVien, cột Trình độ |
-| Bài học tuần trước | có | 05_TienDo, cột Bài đã học |
-| Kết quả luyện tập | có | 05_TienDo: % hoàn thành, Nội dung đã hoàn thành tốt, Nội dung cần cải thiện |
-| Mục tiêu tuần tiếp theo | có | Không có trong file: đề xuất và ghi "GV cần xác nhận" |
-
-Thông tin giáo viên nhập được ưu tiên hơn file. Nếu hai nguồn khác nhau, nêu khác biệt trong `can_xac_nhan`.
-Không hỏi dồn trước khi làm: soạn phần đủ dữ liệu, gom điểm thiếu vào mục cần xác nhận.
-
-## Quy tắc
-- Chỉ đọc trong thư mục Drive "Piano class" (QuanLy_LopPiano_CotNhom.xlsx nếu mới hơn QuanLy_LopPiano.xlsx, và NghiLe_LopPiano). Mỗi lần đọc, liệt kê tên file, thư mục, ngày sửa, liên kết.
-- Không sửa/xóa file hiện có. Kết quả luôn là file mới.
-- Chỉ học viên Trạng thái "Đang học".
-- Tách rõ phần A (dữ liệu, chép nguyên văn) và phần B (đề xuất của Claude). Không trình bày đề xuất như dữ liệu.
-- Học viên không có dữ liệu tiến độ: ghi "chưa có dữ liệu", không soạn nội dung chi tiết, đưa vào danh sách cần giáo viên bổ sung.
-- Không gửi cho học viên/phụ huynh. Không tự chuyển bản nháp thành chính thức.
-
-## References
-Đọc file tương ứng trước khi trình bày; không cần đọc hết.
-| File | Đọc khi |
+## Nguồn (chỉ đọc hai nơi này)
+| Nguồn | Nội dung |
 |---|---|
-| `references/bo-cuc-ke-hoach-tuan.md` | Soạn hoặc sửa kế hoạch tuần (bước 4-6) |
-| `references/bo-cuc-giao-an-buoi.md` | Giáo viên cần giáo án chi tiết một buổi, hoặc trình bày theo Công văn 5512 |
-| `references/nguon-va-cap-nhat.md` | Thêm mẫu/hướng dẫn mới, hoặc cần dẫn nguồn, hoặc các mẫu khác nhau |
+| Thư mục Drive "Piano class" | File quản lý (QuanLy_LopPiano_CotNhom.xlsx nếu mới hơn QuanLy_LopPiano.xlsx) và NghiLe_LopPiano |
+| Thư mục học liệu https://drive.google.com/drive/folders/1as_twSRMqXvbO4eSZ0zO0Z0APeNU6XcZ | Tên tài liệu là tên bài học |
 
-## Các bước
-1. Xác định tuần cần soạn (Thứ 2 đến Thứ 7) và học viên. Tính các buổi từ 04_ThoiKhoaBieu, bỏ ngày trong NghiLe_LopPiano.
-2. Không thực hiện giáo án cho học sinh có trạng thái đã nghỉ học. 
-3. Lấy tiến độ của tuần gần nhất CÓ dữ liệu. Nếu đó không phải tuần liền trước, nói rõ.
-4. Chọn mức độ khó (bảng dưới).
-5. Soạn cho từng học viên: 2-3 mục tiêu quan sát được; nội dung từng buổi có số phút, tổng đúng bằng Thời lượng; bài tập ở nhà; checklist; phương án dễ hơn/khó hơn. Mọi "Nội dung cần cải thiện" trong tuần phải xuất hiện ở ít nhất một hoạt động và một dòng checklist.
-6. Ghi JSON (mẫu bên dưới), chạy `python3 scripts/tao_ke_hoach.py du_lieu.json --out <file>.docx`. Script báo lỗi nếu sai tổng số phút hoặc thiếu mục.
-7. Chuyển PDF/ảnh để xem lại, rồi đưa bản nháp cho giáo viên kèm danh sách điểm cần xác nhận.
+Mỗi lần đọc, liệt kê tên file, thư mục, ngày sửa, liên kết. Đọc lại cả hai nguồn mỗi tuần (lấy hết các trang kết quả).
 
-## Mức độ khó 
-Dựa trên % hoàn thành của buổi gần nhất:
-| % | Mức | Cách điều chỉnh |
-|---|---|---|
-| < 60 | Giảm | Chia đoạn ngắn, tách tay, chậm, chưa sang nội dung mới |
-| 60-84 | Giữ | Hoàn thiện bài hiện tại, tập trung nội dung cần cải thiện |
-| >= 85 | Tăng | Hoàn thiện nhanh rồi mở nội dung mới do giáo viên chọn |
-Nếu % và nhận xét mâu thuẫn (ví dụ 100% nhưng còn mục cần cải thiện), vẫn xử lý mục đó và nêu để giáo viên xác nhận.
+## Quy tắc chọn bài (theo dòng mới nhất của học viên trong 05_TienDo)
+| % hoàn thành | Kế hoạch |
+|---|---|
+| >= 80 | Học viên tự ôn luyện bài đó; lên lớp học bài tiếp theo trong học liệu |
+| > 50 và < 80 | Tuần tiếp theo hoàn thiện nốt phần còn lại của bài đó |
+| < 50 | Tiếp tục bài đó trong 2 tuần tiếp theo (soạn đủ buổi cho cả 2 tuần) |
+| = 50 | Quy tắc không nêu: hỏi giáo viên, không tự chọn |
 
-## Phê duyệt và xuất bản chính thức
-1. Mỗi học viên có `trang_thai`: "Nháp", "Cần sửa" hoặc "Duyệt". Mặc định "Nháp".
-2. Chỉ đổi sang "Duyệt" khi giáo viên nói rõ học viên nào được duyệt; ghi `nguoi_duyet` (Mã GV) và `ngay_duyet`. "Ổn đấy" cho một học viên không phải duyệt cả lớp.
-3. Giáo viên yêu cầu sửa: sửa JSON, đặt lại "Nháp", tạo lại bản nháp, chỉ tóm tắt phần thay đổi.
-4. Khi được yêu cầu xuất chính thức: chạy thêm `--chinh-thuc`. Script chỉ xuất học viên đã duyệt và liệt kê học viên bị bỏ lại; báo danh sách này cho giáo viên.
-5. Tên file: `KeHoachTuan_<YYYY-MM-DD thứ 2>_BanNhap.docx` / `..._ChinhThuc.docx`. Lưu lên Drive "Piano class" chỉ khi được đồng ý.
+- Thứ tự bài: tên tài liệu A-Z theo bảng chữ cái tiếng Việt (bỏ đuôi file). Tên trùng tính là 1 bài và phải báo.
+- Tên bài trong 05_TienDo không có trong học liệu: không đoán. Hỏi giáo viên bài tương ứng, ghi vào `anh_xa`; nếu giáo viên chọn bắt đầu từ bài số 1 thì đặt `"bat_dau": true` cho học viên đó.
+- Dòng mới nhất chưa có %: nhắc giáo viên cập nhật, chưa soạn cho học viên đó.
+- Không có dữ liệu tiến độ: ghi "chưa có dữ liệu".
+
+## Quy tắc chung
+- Chỉ học viên Trạng thái "Đang học"; không soạn cho học viên đã nghỉ học.
+- Không sửa, xóa file có sẵn. Kết quả là file mới. Không gửi cho học viên/phụ huynh.
+- Phần 1 chép nguyên văn. Phần 2 và 3 là đề xuất; mục tiêu ghi để giáo viên duyệt.
+- Không hỏi dồn trước khi làm: soạn phần đủ dữ liệu, gom điểm thiếu vào ghi chú bản nháp.
+
+## Các bước soạn bản nháp
+1. Tuần cần soạn: Thứ 2 đến Thứ 7. Buổi lấy từ 04_ThoiKhoaBieu, áp đổi lịch trong 06_DangKyNghi, bỏ ngày trong NghiLe_LopPiano.
+2. Liệt kê thư mục học liệu, ghi `nguon_bai` và `hoc_vien` (kèm `tien_do`) vào JSON.
+3. Chạy `python3 scripts/bai_hoc.py du_lieu.json` để lấy bài và số tuần. Không tự tính tay.
+4. ĐỌC nội dung tài liệu của từng bài được chọn, rồi soạn mục tiêu, hoạt động (tổng đúng bằng Thời lượng), bài tập, checklist bám theo tài liệu đó. Không đọc được thì báo, không soạn theo tên bài.
+5. `python3 scripts/tao_ke_hoach.py du_lieu.json --out KeHoachTuan_<Thứ 2>_BanNhap.docx`, xem lại bản PDF thử, đưa file Word cho giáo viên.
+
+## Phê duyệt và bản chính thức
+1. Giáo viên sửa trực tiếp file Word và gửi lại. Duyệt bằng cách đổi ô thành "☒ Duyệt" trong file, hoặc nói rõ mã học viên được duyệt. "Ổn đấy" cho một học viên không phải duyệt cả lớp.
+2. Khi giáo viên xác nhận, chạy ngay trên FILE GIÁO VIÊN GỬI LẠI (không dựng lại từ JSON):
+   `python3 scripts/xuat_chinh_thuc.py <file.docx> --nguon du_lieu.json --thu-muc ra [--duyet HV_01,..] --nguoi-duyet <Mã GV> [--ngay YYYY-MM-DD] [--xlsx <file quản lý>]`
+3. Script xuất PDF chính thức và tạo dòng cho 05_TienDo: Ngày = ngày duyệt, Mã HV, Bài đã học = tên tài liệu; % và hai cột nội dung để trống.
+4. Ghi vào 05_TienDo: có file xlsx trên máy thì dùng `--xlsx` (ra bản sao đã thêm dòng). Không có thì giao file CSV để giáo viên dán. Chỉ nói "đã ghi lên Drive" khi thật sự đã ghi; công cụ Drive không sửa được ô trong file có sẵn thì nói rõ.
+5. Tuần sau: giáo viên điền %, nội dung vào 05_TienDo rồi yêu cầu soạn lại.
 
 ## Mẫu JSON
 ```json
-{"tuan":"28/12/2026 - 02/01/2027","ghi_chu":["..."],"nguon":["tên file | thư mục | ngày sửa | link"],"can_xac_nhan":["..."],
- "hoc_vien":[{"ma":"HV_01","ten":"","gv":"GV_01","nhac_cu":"Piano","trinh_do":"Basic","lich":"Nhóm 1, 19h","thoi_luong":90,
-  "tien_do":[["Ngày","Bài đã học",40,"hoàn thành tốt","cần cải thiện"]],
-  "do_kho":"Giữ","ly_do":"","muc_tieu":[""],
-  "buoi":[{"ngay":"Thứ 2, 28/12","hoat_dong":[[10,"Khởi động: ..."]]}],
-  "bai_tap":[""],"checklist":[["Kỹ năng","Tiêu chí đạt"]],"de_hon":"","kho_hon":"","can_xac_nhan":[""],
-  "trang_thai":"Nháp","nguoi_duyet":"","ngay_duyet":""}]}
+{"tuan":"28/12/2026 - 02/01/2027","nguon":["tên | thư mục | ngày sửa | link"],"can_xac_nhan":[],
+ "nguon_bai":[{"title":"Viết tên quãng.pdf"}],"anh_xa":{"<tên trong 05_TienDo>":"<tên tài liệu>"},
+ "hoc_vien":[{"ma":"HV_01","ten":"","gv":"GV_01","trinh_do":"","lich":"","thoi_luong":90,"trang_thai_hv":"Đang học",
+  "tien_do":{"ngay":"","bai":"","pct":62,"tot":"","cai_thien":""},"chon_50":null,
+  "muc_tieu":[""],"buoi":[{"tuan":1,"ngay":"Thứ 2, 28/12","hoat_dong":[[90,"..."]]}],
+  "bai_tap":[""],"checklist":[["Kỹ năng","Tiêu chí đạt"]],"de_hon":"","kho_hon":"","can_xac_nhan":[]}]}
 ```
+
+## References
+| File | Đọc khi |
+|---|---|
+| `references/bo-cuc-ke-hoach-tuan.md` | Soạn hoặc sửa kế hoạch tuần |
+| `references/bo-cuc-giao-an-buoi.md` | Giáo viên cần giáo án chi tiết một buổi |
