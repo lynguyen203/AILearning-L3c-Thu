@@ -1,0 +1,120 @@
+# Backend: mock  (LLM MÔ PHỎNG theo luật, KHÔNG phải mô hình thật)
+# Kịch bản trả lời giả lập: max_rounds
+[Start] Yêu cầu ban đầu: Tôi muốn bổ sung chức năng thanh toán online
+[Start] Giới hạn: MAX_ROUNDS=5 (số lần phân tích), Loop.maxLoopCount=5
+
+===== VÒNG PHÂN TÍCH 1/5 =====
+[Agent: Phân tích yêu cầu] Đã rõ (0/8): chưa có. Còn thiếu (8): Đối tượng sử dụng / vai trò; Đối tượng và mục đích thanh toán; Phương thức và đối tác thanh toán; Số tiền, tiền tệ, hạn mức; Ngoại lệ và xử lý lỗi; Hoàn tiền / hủy; Thông báo và đối soát; Bảo mật và tuân thủ
+[LLM: Đánh giá độ đủ] status=NEED_INFO | missing=8 mục
+    - thiếu: Đối tượng sử dụng / vai trò
+    - thiếu: Đối tượng và mục đích thanh toán
+    - thiếu: Phương thức và đối tác thanh toán
+    - thiếu: Số tiền, tiền tệ, hạn mức
+    - thiếu: Ngoại lệ và xử lý lỗi
+    - thiếu: Hoàn tiền / hủy
+    - thiếu: Thông báo và đối soát
+    - thiếu: Bảo mật và tuân thủ
+[Condition: Đủ thông tin?] status == ENOUGH -> FALSE
+[CustomFunction: Đếm vòng] round = 1
+[Condition: Đạt giới hạn?] round >= 5 -> FALSE
+[Human Input] Câu hỏi làm rõ gửi cho khách hàng:
+    1. Ai là người thực hiện thanh toán (vai trò nào)?
+    2. Thanh toán cho cái gì (đơn hàng, hóa đơn, gói dịch vụ...) và kết quả mong muốn là gì?
+    3. Hỗ trợ những phương thức và cổng/đối tác thanh toán nào?
+[Human Input] Trả lời (proceed): Người dùng là khách hàng. Các phần còn lại tôi chưa chốt, để sau.
+[Loop] quay lại 'Phân tích yêu cầu' (loop 1/5)
+
+===== VÒNG PHÂN TÍCH 2/5 =====
+[Agent: Phân tích yêu cầu] Đã rõ (1/8): Đối tượng sử dụng / vai trò. Còn thiếu (7): Đối tượng và mục đích thanh toán; Phương thức và đối tác thanh toán; Số tiền, tiền tệ, hạn mức; Ngoại lệ và xử lý lỗi; Hoàn tiền / hủy; Thông báo và đối soát; Bảo mật và tuân thủ
+[LLM: Đánh giá độ đủ] status=NEED_INFO | missing=7 mục
+    - thiếu: Đối tượng và mục đích thanh toán
+    - thiếu: Phương thức và đối tác thanh toán
+    - thiếu: Số tiền, tiền tệ, hạn mức
+    - thiếu: Ngoại lệ và xử lý lỗi
+    - thiếu: Hoàn tiền / hủy
+    - thiếu: Thông báo và đối soát
+    - thiếu: Bảo mật và tuân thủ
+[Condition: Đủ thông tin?] status == ENOUGH -> FALSE
+[CustomFunction: Đếm vòng] round = 2
+[Condition: Đạt giới hạn?] round >= 5 -> FALSE
+[Human Input] Câu hỏi làm rõ gửi cho khách hàng:
+    1. Thanh toán cho cái gì (đơn hàng, hóa đơn, gói dịch vụ...) và kết quả mong muốn là gì?
+    2. Hỗ trợ những phương thức và cổng/đối tác thanh toán nào?
+    3. Tiền tệ nào, có hạn mức tối thiểu/tối đa hoặc phí giao dịch không?
+[Human Input] Trả lời (proceed): Thanh toán cho hóa đơn dịch vụ. Bên kinh doanh chưa quyết định phần còn lại.
+[Loop] quay lại 'Phân tích yêu cầu' (loop 2/5)
+
+===== VÒNG PHÂN TÍCH 3/5 =====
+[Agent: Phân tích yêu cầu] Đã rõ (2/8): Đối tượng sử dụng / vai trò; Đối tượng và mục đích thanh toán. Còn thiếu (6): Phương thức và đối tác thanh toán; Số tiền, tiền tệ, hạn mức; Ngoại lệ và xử lý lỗi; Hoàn tiền / hủy; Thông báo và đối soát; Bảo mật và tuân thủ
+[LLM: Đánh giá độ đủ] status=NEED_INFO | missing=6 mục
+    - thiếu: Phương thức và đối tác thanh toán
+    - thiếu: Số tiền, tiền tệ, hạn mức
+    - thiếu: Ngoại lệ và xử lý lỗi
+    - thiếu: Hoàn tiền / hủy
+    - thiếu: Thông báo và đối soát
+    - thiếu: Bảo mật và tuân thủ
+[Condition: Đủ thông tin?] status == ENOUGH -> FALSE
+[CustomFunction: Đếm vòng] round = 3
+[Condition: Đạt giới hạn?] round >= 5 -> FALSE
+[Human Input] Câu hỏi làm rõ gửi cho khách hàng:
+    1. Hỗ trợ những phương thức và cổng/đối tác thanh toán nào?
+    2. Tiền tệ nào, có hạn mức tối thiểu/tối đa hoặc phí giao dịch không?
+    3. Khi giao dịch thất bại, hết hạn hoặc timeout thì hệ thống xử lý thế nào?
+[Human Input] Trả lời (proceed): Phần này chưa có thông tin, cần hỏi lại bên kinh doanh.
+[Loop] quay lại 'Phân tích yêu cầu' (loop 3/5)
+
+===== VÒNG PHÂN TÍCH 4/5 =====
+[Agent: Phân tích yêu cầu] Đã rõ (2/8): Đối tượng sử dụng / vai trò; Đối tượng và mục đích thanh toán. Còn thiếu (6): Phương thức và đối tác thanh toán; Số tiền, tiền tệ, hạn mức; Ngoại lệ và xử lý lỗi; Hoàn tiền / hủy; Thông báo và đối soát; Bảo mật và tuân thủ
+[LLM: Đánh giá độ đủ] status=NEED_INFO | missing=6 mục
+    - thiếu: Phương thức và đối tác thanh toán
+    - thiếu: Số tiền, tiền tệ, hạn mức
+    - thiếu: Ngoại lệ và xử lý lỗi
+    - thiếu: Hoàn tiền / hủy
+    - thiếu: Thông báo và đối soát
+    - thiếu: Bảo mật và tuân thủ
+[Condition: Đủ thông tin?] status == ENOUGH -> FALSE
+[CustomFunction: Đếm vòng] round = 4
+[Condition: Đạt giới hạn?] round >= 5 -> FALSE
+[Human Input] Câu hỏi làm rõ gửi cho khách hàng:
+    1. Hỗ trợ những phương thức và cổng/đối tác thanh toán nào?
+    2. Tiền tệ nào, có hạn mức tối thiểu/tối đa hoặc phí giao dịch không?
+    3. Khi giao dịch thất bại, hết hạn hoặc timeout thì hệ thống xử lý thế nào?
+[Human Input] Trả lời (proceed): Tạm thời chỉ biết là dùng VND.
+[Loop] quay lại 'Phân tích yêu cầu' (loop 4/5)
+
+===== VÒNG PHÂN TÍCH 5/5 =====
+[Agent: Phân tích yêu cầu] Đã rõ (3/8): Đối tượng sử dụng / vai trò; Đối tượng và mục đích thanh toán; Số tiền, tiền tệ, hạn mức. Còn thiếu (5): Phương thức và đối tác thanh toán; Ngoại lệ và xử lý lỗi; Hoàn tiền / hủy; Thông báo và đối soát; Bảo mật và tuân thủ
+[LLM: Đánh giá độ đủ] status=NEED_INFO | missing=5 mục
+    - thiếu: Phương thức và đối tác thanh toán
+    - thiếu: Ngoại lệ và xử lý lỗi
+    - thiếu: Hoàn tiền / hủy
+    - thiếu: Thông báo và đối soát
+    - thiếu: Bảo mật và tuân thủ
+[Condition: Đủ thông tin?] status == ENOUGH -> FALSE
+[CustomFunction: Đếm vòng] round = 5
+[Condition: Đạt giới hạn?] round >= 5 -> TRUE
+[LLM: Bản nháp khi dừng] tạo bản nháp kèm danh sách thông tin còn thiếu
+
+===== KẾT THÚC =====
+Kết quả: MAX_ROUNDS | số lần phân tích: 5 | số vòng hỏi-đáp đã hoàn tất: 4
+
+----- ĐẦU RA -----
+### US-01 – Thanh toán online
+**Mô tả:** Là khách hàng, tôi muốn thực hiện thanh toán online, để Chưa nêu trong tài liệu.
+
+**Chúng ta sẽ làm:**
+- [Đối tượng sử dụng / vai trò] Người dùng là khách hàng
+- [Đối tượng và mục đích thanh toán] Thanh toán cho hóa đơn dịch vụ
+- [Số tiền, tiền tệ, hạn mức] Tạm thời chỉ biết là dùng VND
+
+**Acceptance Criteria:**
+- AC-1 (Đối tượng sử dụng / vai trò): hệ thống đáp ứng đúng nội dung khách hàng nêu: «Người dùng là khách hàng»
+- AC-2 (Đối tượng và mục đích thanh toán): hệ thống đáp ứng đúng nội dung khách hàng nêu: «Thanh toán cho hóa đơn dịch vụ»
+- AC-3 (Số tiền, tiền tệ, hạn mức): hệ thống đáp ứng đúng nội dung khách hàng nêu: «Tạm thời chỉ biết là dùng VND»
+
+**Thông tin còn thiếu / Câu hỏi mở:**
+- Phương thức và đối tác thanh toán: Hỗ trợ những phương thức và cổng/đối tác thanh toán nào? (chưa có câu trả lời)
+- Ngoại lệ và xử lý lỗi: Khi giao dịch thất bại, hết hạn hoặc timeout thì hệ thống xử lý thế nào? (chưa có câu trả lời)
+- Hoàn tiền / hủy: Có cho hoàn tiền hoặc hủy không, trong điều kiện nào? (chưa có câu trả lời)
+- Thông báo và đối soát: Gửi thông báo/biên lai nào cho người dùng, và đối soát với đối tác ra sao? (chưa có câu trả lời)
+- Bảo mật và tuân thủ: Yêu cầu xác thực, bảo mật hoặc tuân thủ nào (OTP, 3D Secure, PCI...)? (chưa có câu trả lời)
