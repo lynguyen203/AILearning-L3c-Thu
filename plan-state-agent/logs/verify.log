@@ -1,0 +1,10 @@
+  T1: status=done | số lần start=1 | số lần done=1 | attempts=1 -> OK
+  T2: status=done | số lần start=1 | số lần done=1 | attempts=1 -> OK
+  T3: status=done | số lần start=1 | số lần done=1 | attempts=1 -> OK
+  T4: status=done | số lần start=2 | số lần done=1 | attempts=2 -> OK
+  T5: status=done | số lần start=1 | số lần done=1 | attempts=1 -> OK
+  T6: status=done | số lần start=1 | số lần done=1 | attempts=1 -> OK
+  T7: status=done | số lần start=1 | số lần done=1 | attempts=1 -> OK
+  T8: status=done | số lần start=1 | số lần done=1 | attempts=1 -> OK
+  T9: status=done | số lần start=1 | số lần done=1 | attempts=1 -> OK
+Số lần resume: 1 | Kết quả kiểm chứng: ĐẠT – không nhiệm vụ nào đã xong bị chạy lại

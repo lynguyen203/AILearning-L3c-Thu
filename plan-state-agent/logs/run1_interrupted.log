@@ -1,0 +1,19 @@
+[Plan] Chưa có trạng thái -> lập kế hoạch mới
+[Plan] Đã chia thành 9 nhiệm vụ, lưu vào plan_state.json và PLAN.md:
+    T1  Xác định phạm vi và các mục yêu cầu  (phụ thuộc: -)
+    T2  Phân tích mục 1: Lấy dữ liệu nhân viên từ hệ thống HRM, gồm nhân viên mớ…  (phụ thuộc: T1)
+    T3  Phân tích mục 2: Quy đổi bậc nhân viên sang level từ 1 đến 7, level 1 đế…  (phụ thuộc: T1)
+    T4  Phân tích mục 3: Tính phí bảo hiểm theo level và độ tuổi, có xử lý các t…  (phụ thuộc: T1)
+    T5  Phân tích mục 4: Xuất 3 báo cáo: báo cáo tăng giảm gửi công ty bảo hiểm,…  (phụ thuộc: T1)
+    T6  Phân tích mục 5: Đối chiếu báo cáo hệ thống xuất ra với báo cáo mẫu của …  (phụ thuộc: T1)
+    T7  Viết User Story cho từng mục  (phụ thuộc: T2, T3, T4, T5, T6)
+    T8  Viết Acceptance Criteria  (phụ thuộc: T7)
+    T9  Rà soát độ phủ và liệt kê điểm chưa rõ  (phụ thuộc: T7, T8)
+[Run] T1 bắt đầu (lần 1): Xác định phạm vi và các mục yêu cầu
+[Done] T1 hoàn thành -> đã lưu checkpoint
+[Run] T2 bắt đầu (lần 1): Phân tích mục 1: Lấy dữ liệu nhân viên từ hệ thống HRM, gồm nhân viên mớ…
+[Done] T2 hoàn thành -> đã lưu checkpoint
+[Run] T3 bắt đầu (lần 1): Phân tích mục 2: Quy đổi bậc nhân viên sang level từ 1 đến 7, level 1 đế…
+[Done] T3 hoàn thành -> đã lưu checkpoint
+[Run] T4 bắt đầu (lần 1): Phân tích mục 3: Tính phí bảo hiểm theo level và độ tuổi, có xử lý các t…
+[CRASH] Giả lập tiến trình bị kill khi đang làm T4 (os._exit 137). Trạng thái T4 trong file đang là in_progress.
