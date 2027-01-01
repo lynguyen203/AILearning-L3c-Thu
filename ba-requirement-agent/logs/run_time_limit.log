@@ -1,0 +1,28 @@
+# Backend: mock  (LLM MÔ PHỎNG theo luật, KHÔNG phải mô hình thật; token = ước lượng ký tự/4)
+# Kịch bản trả lời giả lập: success
+[Start] Yêu cầu ban đầu: Tôi muốn bổ sung chức năng thanh toán online
+[Start] Giới hạn: MAX_ROUNDS=5 lần phân tích | Loop.maxLoopCount=5 | max_tokens=20000 | max_seconds=1e-06
+[Stop] lý do dừng: TIME_LIMIT - tokens=0/20000 | time=0.0s/1e-06s
+[LLM: Bản nháp khi dừng] tạo bản nháp kèm danh sách thông tin còn thiếu
+
+===== KẾT THÚC =====
+Stop reason: TIME_LIMIT - Hết ngân sách thời gian (không tính thời gian chờ con người trả lời)
+Số lần phân tích: 0 | số vòng hỏi-đáp đã hoàn tất: 0 | tokens=304/20000 | time=0.0s/1e-06s
+
+----- ĐẦU RA -----
+### US-01 – Thanh toán online
+**Mô tả:** Là người dùng (chưa nêu rõ vai trò), tôi muốn thực hiện thanh toán online, để Chưa nêu trong tài liệu.
+
+**Chúng ta sẽ làm:**
+
+**Acceptance Criteria:**
+
+**Thông tin còn thiếu / Câu hỏi mở:**
+- Đối tượng sử dụng / vai trò: Ai là người thực hiện thanh toán (vai trò nào)? (chưa có câu trả lời)
+- Đối tượng và mục đích thanh toán: Thanh toán cho cái gì (đơn hàng, hóa đơn, gói dịch vụ...) và kết quả mong muốn là gì? (chưa có câu trả lời)
+- Phương thức và đối tác thanh toán: Hỗ trợ những phương thức và cổng/đối tác thanh toán nào? (chưa có câu trả lời)
+- Số tiền, tiền tệ, hạn mức: Tiền tệ nào, có hạn mức tối thiểu/tối đa hoặc phí giao dịch không? (chưa có câu trả lời)
+- Ngoại lệ và xử lý lỗi: Khi giao dịch thất bại, hết hạn hoặc timeout thì hệ thống xử lý thế nào? (chưa có câu trả lời)
+- Hoàn tiền / hủy: Có cho hoàn tiền hoặc hủy không, trong điều kiện nào? (chưa có câu trả lời)
+- Thông báo và đối soát: Gửi thông báo/biên lai nào cho người dùng, và đối soát với đối tác ra sao? (chưa có câu trả lời)
+- Bảo mật và tuân thủ: Yêu cầu xác thực, bảo mật hoặc tuân thủ nào (OTP, 3D Secure, PCI...)? (chưa có câu trả lời)

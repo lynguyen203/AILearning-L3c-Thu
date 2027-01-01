@@ -1,7 +1,7 @@
-# Backend: mock  (LLM MÔ PHỎNG theo luật, KHÔNG phải mô hình thật)
+# Backend: mock  (LLM MÔ PHỎNG theo luật, KHÔNG phải mô hình thật; token = ước lượng ký tự/4)
 # Kịch bản trả lời giả lập: success
 [Start] Yêu cầu ban đầu: Tôi muốn bổ sung chức năng thanh toán online
-[Start] Giới hạn: MAX_ROUNDS=5 (số lần phân tích), Loop.maxLoopCount=5
+[Start] Giới hạn: MAX_ROUNDS=5 lần phân tích | Loop.maxLoopCount=5 | max_tokens=20000 | max_seconds=600
 
 ===== VÒNG PHÂN TÍCH 1/5 =====
 [Agent: Phân tích yêu cầu] Đã rõ (0/8): chưa có. Còn thiếu (8): Đối tượng sử dụng / vai trò; Đối tượng và mục đích thanh toán; Phương thức và đối tác thanh toán; Số tiền, tiền tệ, hạn mức; Ngoại lệ và xử lý lỗi; Hoàn tiền / hủy; Thông báo và đối soát; Bảo mật và tuân thủ
@@ -14,9 +14,11 @@
     - thiếu: Hoàn tiền / hủy
     - thiếu: Thông báo và đối soát
     - thiếu: Bảo mật và tuân thủ
+[Budget] tokens=210/20000 | time=0.0s/600s
 [Condition: Đủ thông tin?] status == ENOUGH -> FALSE
 [CustomFunction: Đếm vòng] round = 1
 [Condition: Đạt giới hạn?] round >= 5 -> FALSE
+[Condition: Còn ngân sách?] tokens=210/20000 | time=0.0s/600s -> TRUE
 [Human Input] Câu hỏi làm rõ gửi cho khách hàng:
     1. Ai là người thực hiện thanh toán (vai trò nào)?
     2. Thanh toán cho cái gì (đơn hàng, hóa đơn, gói dịch vụ...) và kết quả mong muốn là gì?
@@ -32,9 +34,11 @@
     - thiếu: Hoàn tiền / hủy
     - thiếu: Thông báo và đối soát
     - thiếu: Bảo mật và tuân thủ
+[Budget] tokens=575/20000 | time=0.0s/600s
 [Condition: Đủ thông tin?] status == ENOUGH -> FALSE
 [CustomFunction: Đếm vòng] round = 2
 [Condition: Đạt giới hạn?] round >= 5 -> FALSE
+[Condition: Còn ngân sách?] tokens=575/20000 | time=0.0s/600s -> TRUE
 [Human Input] Câu hỏi làm rõ gửi cho khách hàng:
     1. Tiền tệ nào, có hạn mức tối thiểu/tối đa hoặc phí giao dịch không?
     2. Khi giao dịch thất bại, hết hạn hoặc timeout thì hệ thống xử lý thế nào?
@@ -47,9 +51,11 @@
 [LLM: Đánh giá độ đủ] status=NEED_INFO | missing=2 mục
     - thiếu: Thông báo và đối soát
     - thiếu: Bảo mật và tuân thủ
+[Budget] tokens=1129/20000 | time=0.0s/600s
 [Condition: Đủ thông tin?] status == ENOUGH -> FALSE
 [CustomFunction: Đếm vòng] round = 3
 [Condition: Đạt giới hạn?] round >= 5 -> FALSE
+[Condition: Còn ngân sách?] tokens=1129/20000 | time=0.0s/600s -> TRUE
 [Human Input] Câu hỏi làm rõ gửi cho khách hàng:
     1. Gửi thông báo/biên lai nào cho người dùng, và đối soát với đối tác ra sao?
     2. Yêu cầu xác thực, bảo mật hoặc tuân thủ nào (OTP, 3D Secure, PCI...)?
@@ -59,11 +65,13 @@
 ===== VÒNG PHÂN TÍCH 4/5 =====
 [Agent: Phân tích yêu cầu] Đã rõ (8/8): Đối tượng sử dụng / vai trò; Đối tượng và mục đích thanh toán; Phương thức và đối tác thanh toán; Số tiền, tiền tệ, hạn mức; Ngoại lệ và xử lý lỗi; Hoàn tiền / hủy; Thông báo và đối soát; Bảo mật và tuân thủ. Còn thiếu (0): không
 [LLM: Đánh giá độ đủ] status=ENOUGH | missing=0 mục
+[Budget] tokens=1787/20000 | time=0.0s/600s
 [Condition: Đủ thông tin?] status == ENOUGH -> TRUE
 [LLM: Tạo User Story & AC] hoàn tất
 
 ===== KẾT THÚC =====
-Kết quả: COMPLETED | số lần phân tích: 4 | số vòng hỏi-đáp đã hoàn tất: 3
+Stop reason: COMPLETED - Đủ thông tin, đã tạo User Story và AC
+Số lần phân tích: 4 | số vòng hỏi-đáp đã hoàn tất: 3 | tokens=2630/20000 | time=0.0s/600s
 
 ----- ĐẦU RA -----
 ### US-01 – Thanh toán online

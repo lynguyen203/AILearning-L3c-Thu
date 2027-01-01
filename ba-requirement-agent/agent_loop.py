@@ -16,6 +16,15 @@ Luồng (giống workflow Flowise AgentFlow V2 trong flowise_ba_requirement_agen
                               proceed -> Loop quay lại "Phân tích yêu cầu"
                               reject  -> LLM "Bản nháp khi dừng" => kết thúc USER_STOPPED
 
+Giới hạn và stop reason (luôn ghi rõ trong log, không lỗi âm thầm):
+  COMPLETED     đủ thông tin, đã tạo User Story + AC
+  MAX_ROUNDS    đạt số lần phân tích tối đa (mặc định 5) mà vẫn thiếu thông tin
+  LOOP_LIMIT    đạt Maximum Loop Count của node Loop
+  TOKEN_LIMIT   hết ngân sách token (--max-tokens)
+  TIME_LIMIT    hết ngân sách thời gian (--max-seconds, không tính thời gian chờ con người)
+  USER_STOPPED  người dùng Reject / gõ /stop
+  LLM_ERROR     lỗi khi gọi LLM; dùng bản tóm tắt dự phòng nếu không tạo được bản nháp
+
 Backend:
   mock       LLM mô phỏng theo luật (không gọi mạng) - dùng để kiểm thử logic vòng lặp
   anthropic  Claude qua SDK `anthropic` (cần ANTHROPIC_API_KEY, pip install anthropic)
@@ -31,10 +40,13 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.request
 
 DEFAULT_REQUIREMENT = "Tôi muốn bổ sung chức năng thanh toán online"
 MAX_ROUNDS_DEFAULT = 5
+MAX_TOKENS_DEFAULT = 20000
+MAX_SECONDS_DEFAULT = 600
 QUESTIONS_PER_ROUND = 3
 
 # ---------------------------------------------------------------------------
@@ -118,6 +130,7 @@ def transcript(convo):
 
 class Backend:
     name = "base"
+    tokens_used = 0   # tổng token đã dùng (backend thật lấy từ usage, mock ước lượng ký tự/4)
 
     def analyse(self, convo):            # -> str
         raise NotImplementedError
@@ -135,6 +148,18 @@ class MockBackend(Backend):
     không phải kịch bản cố định."""
     name = "mock"
 
+    def __init__(self, fail_at_call=None):
+        self.calls = 0
+        self.fail_at_call = fail_at_call   # giả lập lỗi LLM ở lần gọi thứ N (để kiểm thử LLM_ERROR)
+
+    def _call(self, convo, out):
+        """Đếm lần gọi, giả lập lỗi nếu được yêu cầu, và ước lượng token (ký tự / 4)."""
+        self.calls += 1
+        if self.fail_at_call and self.calls == self.fail_at_call:
+            raise TimeoutError(f"LLM timeout (giả lập) ở lần gọi thứ {self.calls}")
+        self.tokens_used += (len(transcript(convo)) + len(out)) // 4
+        return out
+
     @staticmethod
     def _user_text(convo):
         return "\n".join(t for r, t in convo if r == "user")
@@ -147,18 +172,19 @@ class MockBackend(Backend):
         cov = self.covered(convo)
         ok = [DIM_BY_KEY[k][1] for k in DIM_BY_KEY if cov[k]]
         miss = [DIM_BY_KEY[k][1] for k in DIM_BY_KEY if not cov[k]]
-        return (f"Đã rõ ({len(ok)}/{len(DIMENSIONS)}): " + ("; ".join(ok) or "chưa có") +
-                f". Còn thiếu ({len(miss)}): " + ("; ".join(miss) or "không"))
+        return self._call(convo, f"Đã rõ ({len(ok)}/{len(DIMENSIONS)}): " + ("; ".join(ok) or "chưa có") +
+                          f". Còn thiếu ({len(miss)}): " + ("; ".join(miss) or "không"))
 
     def assess(self, convo, analysis):
         cov = self.covered(convo)
         missing = [k for k in DIM_BY_KEY if not cov[k]]
-        if not missing:
-            return {"status": "ENOUGH", "missing": [], "questions": []}
         ask = missing[:QUESTIONS_PER_ROUND]
-        return {"status": "NEED_INFO",
-                "missing": [DIM_BY_KEY[k][1] for k in missing],
-                "questions": [f"{i}. {DIM_BY_KEY[k][2]}" for i, k in enumerate(ask, 1)]}
+        result = ({"status": "ENOUGH", "missing": [], "questions": []} if not missing else
+                  {"status": "NEED_INFO",
+                   "missing": [DIM_BY_KEY[k][1] for k in missing],
+                   "questions": [f"{i}. {DIM_BY_KEY[k][2]}" for i, k in enumerate(ask, 1)]})
+        self._call(convo, json.dumps(result, ensure_ascii=False))
+        return result
 
     def draft(self, convo, complete):
         text = self._user_text(convo)
@@ -185,7 +211,7 @@ class MockBackend(Backend):
             for k, label, q, _ in DIMENSIONS:
                 if not cov[k]:
                     lines.append(f"- {label}: {q} (chưa có câu trả lời)")
-        return "\n".join(lines)
+        return self._call(convo, "\n".join(lines))
 
     @staticmethod
     def _role(sentences):
@@ -213,9 +239,11 @@ class LLMBackend(Backend):
         try:
             data = json.loads(m.group(0))
         except Exception:
-            # Không đọc được JSON thì coi như chưa đủ, hỏi lại theo checklist (không tự coi là ENOUGH)
+            # Không đọc được JSON thì KHÔNG tự coi là ENOUGH: coi như chưa đủ và hỏi lại,
+            # đồng thời gắn 'warning' để vòng lặp ghi cảnh báo vào log (không lỗi âm thầm)
             return {"status": "NEED_INFO", "missing": ["(không đọc được kết quả đánh giá)"],
-                    "questions": ["1. Anh/chị vui lòng mô tả thêm chi tiết yêu cầu."]}
+                    "questions": ["1. Anh/chị vui lòng mô tả thêm chi tiết yêu cầu."],
+                    "warning": "Không đọc được JSON đánh giá từ LLM, coi là NEED_INFO. Đầu ra thô: " + raw[:120]}
         status = "ENOUGH" if str(data.get("status", "")).upper() == "ENOUGH" else "NEED_INFO"
         return {"status": status, "missing": list(data.get("missing", [])),
                 "questions": list(data.get("questions", []))[:QUESTIONS_PER_ROUND]}
@@ -234,8 +262,9 @@ class AnthropicBackend(LLMBackend):
         self.model = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
 
     def complete(self, system, user, as_json=False):
-        r = self.client.messages.create(model=self.model, max_tokens=2000, system=system,
+        r = self.client.messages.create(model=self.model, max_tokens=2000, system=system, timeout=120,
                                         messages=[{"role": "user", "content": user}])
+        self.tokens_used += r.usage.input_tokens + r.usage.output_tokens
         return "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
 
 
@@ -253,8 +282,10 @@ class OllamaBackend(LLMBackend):
             body["format"] = "json"
         req = urllib.request.Request(self.host + "/api/chat", json.dumps(body).encode("utf-8"),
                                      {"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=300) as resp:
-            return json.loads(resp.read().decode("utf-8"))["message"]["content"]
+        with urllib.request.urlopen(req, timeout=int(os.environ.get("OLLAMA_TIMEOUT", "120"))) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        self.tokens_used += data.get("prompt_eval_count", 0) + data.get("eval_count", 0)
+        return data["message"]["content"]
 
 
 # ---------------------------------------------------------------------------
@@ -270,6 +301,11 @@ SCENARIOS = {
         "Hoàn tiền toàn phần khi hủy đơn trước khi giao hàng.",
         "Gửi email biên lai cho khách và đối soát cuối ngày với báo cáo của VNPay. "
         "Xác thực OTP theo chuẩn của ngân hàng, không lưu số thẻ.",
+    ],
+    # Khách trả lời vòng đầu rồi chọn Reject -> USER_STOPPED
+    "user_stop": [
+        "Người dùng cuối là khách hàng của cửa hàng, thanh toán cho đơn hàng mua trên website. "
+        "Hỗ trợ thẻ ATM nội địa, ví MoMo và QR qua cổng VNPay.",
     ],
     # Khách trả lời thiếu/mơ hồ -> không bao giờ đủ, dừng do đạt giới hạn
     "max_rounds": [
@@ -303,55 +339,123 @@ class Logger:
             self.f.close()
 
 
-def run(requirement, backend, ask, max_rounds, log):
-    """Chạy vòng lặp. ask(questions) -> câu trả lời (str) hoặc None nếu người dùng dừng (reject)."""
+STOP_REASONS = {
+    "COMPLETED": "Đủ thông tin, đã tạo User Story và AC",
+    "MAX_ROUNDS": "Đạt giới hạn số lần phân tích mà vẫn thiếu thông tin",
+    "LOOP_LIMIT": "Đạt Maximum Loop Count của node Loop",
+    "TOKEN_LIMIT": "Hết ngân sách token",
+    "TIME_LIMIT": "Hết ngân sách thời gian (không tính thời gian chờ con người trả lời)",
+    "USER_STOPPED": "Người dùng chọn Reject / dừng",
+    "LLM_ERROR": "Lỗi khi gọi LLM (timeout, lỗi API, ...)",
+}
+
+
+class Budget:
+    """Giới hạn token và thời gian. Thời gian chờ con người trả lời không bị tính."""
+
+    def __init__(self, max_tokens, max_seconds):
+        self.max_tokens, self.max_seconds = max_tokens, max_seconds
+        self.t0 = time.monotonic()
+        self.waited = 0.0
+
+    def elapsed(self):
+        return time.monotonic() - self.t0 - self.waited
+
+    def exceeded(self, backend):
+        if backend.tokens_used >= self.max_tokens:
+            return "TOKEN_LIMIT"
+        if self.elapsed() >= self.max_seconds:
+            return "TIME_LIMIT"
+        return None
+
+    def text(self, backend):
+        return f"tokens={backend.tokens_used}/{self.max_tokens} | time={self.elapsed():.1f}s/{self.max_seconds:g}s"
+
+
+def fallback_draft(convo, missing):
+    """Bản tóm tắt dự phòng khi không gọi được LLM để viết bản nháp."""
+    lines = ["(Không tạo được bản nháp bằng LLM. Dưới đây là thông tin khách hàng đã cung cấp, giữ nguyên.)", ""]
+    lines += [f"- {t}" for r, t in convo if r == "user"]
+    if missing:
+        lines += ["", "Thông tin còn thiếu theo lần đánh giá gần nhất:"] + [f"- {m}" for m in missing]
+    return "\n".join(lines)
+
+
+def run(requirement, backend, ask, max_rounds, log, budget):
+    """Chạy vòng lặp. ask(questions) -> câu trả lời (str) hoặc None nếu người dùng dừng (reject).
+    Mọi lần dừng đều đi qua wrap_up/finish nên luôn có stop reason rõ ràng trong log."""
     state = {"status": "", "missing": [], "questions": [], "round": 0}
     convo = [("user", requirement)]
     qa = 0                  # số vòng hỏi-đáp đã hoàn tất
     loop_count = 0          # số lần Loop đã thực thi (giống loopCounts của Flowise)
     loop_max = max_rounds   # Maximum Loop Count của node Loop
 
+    def wrap_up(reason, passes, detail=None):
+        log(f"[Stop] lý do dừng: {reason}" + (f" - {detail}" if detail else ""))
+        try:
+            out = backend.draft(convo, complete=False)
+            log("[LLM: Bản nháp khi dừng] tạo bản nháp kèm danh sách thông tin còn thiếu")
+        except Exception as e:  # không để lỗi âm thầm: ghi log và dùng bản dự phòng
+            log(f"[CẢNH BÁO] Không tạo được bản nháp bằng LLM ({type(e).__name__}: {e}), dùng bản tóm tắt dự phòng")
+            out = fallback_draft(convo, state["missing"])
+        return finish(reason, passes, qa, out, log, budget, backend)
+
     log(f"[Start] Yêu cầu ban đầu: {requirement}")
-    log(f"[Start] Giới hạn: MAX_ROUNDS={max_rounds} (số lần phân tích), Loop.maxLoopCount={loop_max}")
+    log(f"[Start] Giới hạn: MAX_ROUNDS={max_rounds} lần phân tích | Loop.maxLoopCount={loop_max} | "
+        f"max_tokens={budget.max_tokens} | max_seconds={budget.max_seconds:g}")
 
     while True:
         n = state["round"] + 1
+        reason = budget.exceeded(backend)
+        if reason:   # kiểm tra trước mỗi vòng, kể cả sau khi nhận câu trả lời của con người
+            return wrap_up(reason, n - 1, budget.text(backend))
         log(f"\n===== VÒNG PHÂN TÍCH {n}/{max_rounds} =====")
 
-        analysis = backend.analyse(convo)
-        log(f"[Agent: Phân tích yêu cầu] {analysis}")
-
-        a = backend.assess(convo, analysis)
+        try:
+            analysis = backend.analyse(convo)
+            log(f"[Agent: Phân tích yêu cầu] {analysis}")
+            a = backend.assess(convo, analysis)
+        except Exception as e:
+            return wrap_up("LLM_ERROR", n - 1, f"{type(e).__name__}: {e}")
+        if a.get("warning"):
+            log(f"[CẢNH BÁO] {a['warning']}")
         state.update(status=a["status"], missing=a["missing"], questions=a["questions"])
         log(f"[LLM: Đánh giá độ đủ] status={a['status']} | missing={len(a['missing'])} mục")
         for m in a["missing"]:
             log(f"    - thiếu: {m}")
+        log(f"[Budget] {budget.text(backend)}")
 
         ended = a["status"] == "ENOUGH"
         log(f"[Condition: Đủ thông tin?] status == ENOUGH -> {'TRUE' if ended else 'FALSE'}")
         if ended:
-            out = backend.draft(convo, complete=True)
+            try:
+                out = backend.draft(convo, complete=True)
+            except Exception as e:
+                return wrap_up("LLM_ERROR", n, f"{type(e).__name__}: {e}")
             log("[LLM: Tạo User Story & AC] hoàn tất")
-            return finish("COMPLETED", n, qa, out, log)
+            return finish("COMPLETED", n, qa, out, log, budget, backend)
 
         state["round"] += 1
         log(f"[CustomFunction: Đếm vòng] round = {state['round']}")
         reached = state["round"] >= max_rounds
         log(f"[Condition: Đạt giới hạn?] round >= {max_rounds} -> {'TRUE' if reached else 'FALSE'}")
         if reached:
-            out = backend.draft(convo, complete=False)
-            log("[LLM: Bản nháp khi dừng] tạo bản nháp kèm danh sách thông tin còn thiếu")
-            return finish("MAX_ROUNDS", n, qa, out, log)
+            return wrap_up("MAX_ROUNDS", n)
+
+        reason = budget.exceeded(backend)
+        log(f"[Condition: Còn ngân sách?] {budget.text(backend)} -> {'FALSE' if reason else 'TRUE'}")
+        if reason:   # dừng trước khi hỏi con người, tránh hỏi một câu không còn được phân tích
+            return wrap_up(reason, n, budget.text(backend))
 
         log("[Human Input] Câu hỏi làm rõ gửi cho khách hàng:")
         for q in a["questions"]:
             log(f"    {q}")
+        t = time.monotonic()
         answer = ask(a["questions"])
+        budget.waited += time.monotonic() - t
         if answer is None:
             log("[Human Input] Người dùng chọn REJECT (dừng)")
-            out = backend.draft(convo, complete=False)
-            log("[LLM: Bản nháp khi dừng] tạo bản nháp kèm danh sách thông tin còn thiếu")
-            return finish("USER_STOPPED", n, qa, out, log)
+            return wrap_up("USER_STOPPED", n)
         log(f"[Human Input] Trả lời (proceed): {answer}")
 
         qa += 1
@@ -361,14 +465,14 @@ def run(requirement, backend, ask, max_rounds, log):
         loop_count += 1
         if loop_count >= loop_max:   # cùng điều kiện với node Loop của Flowise: chỉ quay lại khi count < max
             log(f"[Loop] đạt Maximum Loop Count ({loop_max}) -> dừng")
-            out = backend.draft(convo, complete=False)
-            return finish("LOOP_LIMIT", n, qa, out, log)
+            return wrap_up("LOOP_LIMIT", n)
         log(f"[Loop] quay lại 'Phân tích yêu cầu' (loop {loop_count}/{loop_max})")
 
 
-def finish(outcome, passes, qa_rounds, output, log):
+def finish(outcome, passes, qa_rounds, output, log, budget, backend):
     log("\n===== KẾT THÚC =====")
-    log(f"Kết quả: {outcome} | số lần phân tích: {passes} | số vòng hỏi-đáp đã hoàn tất: {qa_rounds}")
+    log(f"Stop reason: {outcome} - {STOP_REASONS[outcome]}")
+    log(f"Số lần phân tích: {passes} | số vòng hỏi-đáp đã hoàn tất: {qa_rounds} | {budget.text(backend)}")
     log("\n----- ĐẦU RA -----")
     log(output)
     return outcome, output
@@ -380,11 +484,21 @@ def main():
     p.add_argument("--scenario", choices=list(SCENARIOS), help="kịch bản trả lời có sẵn (chỉ với backend mock)")
     p.add_argument("--interactive", action="store_true", help="nhập câu trả lời từ bàn phím (gõ /stop để dừng)")
     p.add_argument("--requirement", default=DEFAULT_REQUIREMENT)
-    p.add_argument("--max-rounds", type=int, default=MAX_ROUNDS_DEFAULT)
+    p.add_argument("--max-rounds", type=int, default=MAX_ROUNDS_DEFAULT, help="số lần phân tích tối đa")
+    p.add_argument("--max-tokens", type=int, default=MAX_TOKENS_DEFAULT, help="ngân sách token")
+    p.add_argument("--max-seconds", type=float, default=MAX_SECONDS_DEFAULT,
+                   help="ngân sách thời gian (giây), không tính thời gian chờ con người")
+    p.add_argument("--inject-error-at-call", type=int,
+                   help="(chỉ mock) giả lập lỗi LLM ở lần gọi thứ N để kiểm thử stop reason LLM_ERROR")
     p.add_argument("--log", help="đường dẫn file log")
     a = p.parse_args()
 
-    backend = {"mock": MockBackend, "anthropic": AnthropicBackend, "ollama": OllamaBackend}[a.backend]()
+    if a.backend == "mock":
+        backend = MockBackend(fail_at_call=a.inject_error_at_call)
+    else:
+        if a.inject_error_at_call:
+            p.error("--inject-error-at-call chỉ dùng với backend mock")
+        backend = {"anthropic": AnthropicBackend, "ollama": OllamaBackend}[a.backend]()
     log = Logger(a.log)
 
     if a.interactive:
@@ -399,10 +513,10 @@ def main():
         def ask(_q):
             return next(answers, None)
 
-    log(f"# Backend: {backend.name}" + ("  (LLM MÔ PHỎNG theo luật, KHÔNG phải mô hình thật)" if a.backend == "mock" else ""))
+    log(f"# Backend: {backend.name}" + ("  (LLM MÔ PHỎNG theo luật, KHÔNG phải mô hình thật; token = ước lượng ký tự/4)" if a.backend == "mock" else ""))
     if a.scenario:
         log(f"# Kịch bản trả lời giả lập: {a.scenario}")
-    outcome, _ = run(a.requirement, backend, ask, a.max_rounds, log)
+    outcome, _ = run(a.requirement, backend, ask, a.max_rounds, log, Budget(a.max_tokens, a.max_seconds))
     log.close()
     return 0 if outcome == "COMPLETED" else 2
 
